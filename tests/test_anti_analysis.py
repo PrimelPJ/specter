@@ -203,6 +203,14 @@ class TestStringDetection:
         report = _detect(strings=["VMwareService.exe"])
         assert AntiAnalysisTechnique.VMWARE_PROCESS in report.techniques
 
+    def test_detects_vmware_vmci_device(self) -> None:
+        report = _detect(strings=["\\\\.\\vmci.sys"])
+        assert AntiAnalysisTechnique.VMWARE_DEVICE in report.techniques
+
+    def test_vmci_device_not_reported_for_unrelated_string(self) -> None:
+        report = _detect(strings=["C:\\Windows\\System32\\kernel32.dll"])
+        assert AntiAnalysisTechnique.VMWARE_DEVICE not in report.techniques
+
     def test_detects_virtualbox_device(self) -> None:
         report = _detect(strings=["VBoxGuestAdditions"])
         assert AntiAnalysisTechnique.VIRTUALBOX_DEVICE in report.techniques
