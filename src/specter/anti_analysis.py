@@ -45,6 +45,7 @@ class AntiAnalysisTechnique(str, Enum):
     VMWARE_IO_PORT = "VMware_IOPort"
     VMWARE_REGISTRY = "VMware_Registry"
     VMWARE_PROCESS = "VMware_Process"
+    VMWARE_DEVICE = "VMware_Device"
     VMWARE_MAC_ADDRESS = "VMware_MACAddress"
     VIRTUALBOX_REGISTRY = "VirtualBox_Registry"
     VIRTUALBOX_PROCESS = "VirtualBox_Process"
