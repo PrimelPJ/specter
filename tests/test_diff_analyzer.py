@@ -23,7 +23,6 @@ from specter.diff_analyzer import (
     SectionDelta,
     StringDelta,
 )
-from specter.models import Severity
 
 
 # ---------------------------------------------------------------------------
