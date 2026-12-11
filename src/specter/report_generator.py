@@ -82,18 +82,17 @@ class RiskScorer:
         # Behavioral indicators: weight by category severity
         if behavior:
             category_weight = {
-                BehaviorCategory.PROCESS_INJECTION: 8,
+                BehaviorCategory.INJECTION: 8,
                 BehaviorCategory.PRIVILEGE_ESCALATION: 8,
                 BehaviorCategory.PERSISTENCE: 6,
                 BehaviorCategory.DEFENSE_EVASION: 6,
                 BehaviorCategory.CREDENTIAL_ACCESS: 6,
-                BehaviorCategory.COMMAND_AND_CONTROL: 5,
                 BehaviorCategory.LATERAL_MOVEMENT: 5,
-                BehaviorCategory.DATA_EXFILTRATION: 4,
+                BehaviorCategory.EXFILTRATION: 4,
                 BehaviorCategory.FILE_SYSTEM: 2,
                 BehaviorCategory.REGISTRY: 2,
                 BehaviorCategory.NETWORK: 2,
-                BehaviorCategory.CRYPTOGRAPHIC: 2,
+                BehaviorCategory.CRYPTO: 2,
                 BehaviorCategory.ANTI_ANALYSIS: 4,
             }
             behav_raw = sum(
