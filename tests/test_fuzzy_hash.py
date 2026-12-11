@@ -4,6 +4,7 @@ Tests for the fuzzy hashing module.
 
 from __future__ import annotations
 
+import hashlib
 import os
 from typing import List
 
@@ -96,10 +97,13 @@ class TestRollingHash:
 
     def test_boundary_eventually_triggered(self):
         """Feed enough data to guarantee at least one boundary fires."""
+        # Varied bytes on purpose: a counting sequence keeps both sums a multiple of the
+        # 7-byte window, so value % 7 stays 0 and no boundary can ever fire.
+        data = hashlib.sha256(b"specter").digest() * 16
         rh = RollingHash(trigger_mod=7)
         found = False
-        for i in range(500):
-            rh.update(i & 0xFF)
+        for byte in data:
+            rh.update(byte)
             if rh.is_boundary():
                 found = True
                 break
