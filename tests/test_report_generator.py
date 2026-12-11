@@ -30,7 +30,7 @@ def _mock_yara_match(rule_name: str = "TestRule") -> MagicMock:
 
 
 def _mock_behavior(categories: list | None = None) -> MagicMock:
-    categories = categories or [BehaviorCategory.PROCESS_INJECTION]
+    categories = categories or [BehaviorCategory.INJECTION]
     indicators = []
     for cat in categories:
         ind = MagicMock()
@@ -152,7 +152,7 @@ class TestRiskScorer:
 
     def test_behavioral_injection_weighted_high(self):
         scorer = RiskScorer()
-        b = _mock_behavior([BehaviorCategory.PROCESS_INJECTION])
+        b = _mock_behavior([BehaviorCategory.INJECTION])
         score, breakdown = scorer.score([], None, b, None, None)
         assert breakdown["behavioral"] == 8
 
@@ -164,7 +164,6 @@ class TestRiskScorer:
 
     def test_high_entropy_contributes(self):
         scorer = RiskScorer()
-        sections = _mock_entropy_sections([".text", 7.5], [".data", 4.0])
         # entropy > 7.0 for .text only
         sections_fixed = _mock_entropy_sections(
             [(".text", 7.5), (".data", 4.0)]
@@ -176,7 +175,7 @@ class TestRiskScorer:
         scorer = RiskScorer()
         matches = [_mock_yara_match() for _ in range(20)]
         c = _mock_classification(threat_level="critical", confidence=1.0)
-        b = _mock_behavior([BehaviorCategory.PROCESS_INJECTION] * 5)
+        b = _mock_behavior([BehaviorCategory.INJECTION] * 5)
         n = _mock_network(10)
         sections = _mock_entropy_sections(
             [(".text", 7.8), (".data", 7.9), (".rsrc", 7.7), (".rdata", 7.6)]
