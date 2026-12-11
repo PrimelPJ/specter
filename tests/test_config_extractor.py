@@ -379,3 +379,11 @@ class TestExtractConfigWrapper:
         c2s = config.c2_addresses()
         unique_c2s = list(set(c for c in c2s if "203.0.113.50" in c))
         assert len(unique_c2s) == 1
+
+
+class TestNullListCoverage:
+    def test_list_in_tail_of_long_buffer_is_found(self) -> None:
+        # 700 bytes of filler puts the list past every 128-byte step that fits a full 512-byte window
+        data = b"\xff" * 700 + b"\x00198.51.100.7\x00Global\\Mtx77\x00HKLM\\Software\\Bad\x00"
+        fields = StructuredConfigScanner().scan(data)
+        assert any(f.value == "198.51.100.7" for f in fields)
