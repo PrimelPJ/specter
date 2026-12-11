@@ -18,9 +18,9 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
 
 from specter.entropy import EntropyAnalyzer
-from specter.pe_parser import PEParser, PEAnalysisResult
+from specter.pe_parser import PEFile, PEParser
 from specter.string_extractor import StringExtractor, ExtractedString, StringCategory
-from specter.import_analyzer import ImportAnalyzer
+from specter.import_analyzer import ImportTableAnalyzer
 
 
 # ---------------------------------------------------------------------------
@@ -265,7 +265,7 @@ class DiffAnalyzer:
         self._pe_parser = PEParser()
         self._entropy = EntropyAnalyzer(window_size=entropy_window)
         self._string_extractor = StringExtractor(min_length=min_string_len)
-        self._import_analyzer = ImportAnalyzer()
+        self._import_analyzer = ImportTableAnalyzer()
 
     # ------------------------------------------------------------------
     # Public API
@@ -324,8 +324,8 @@ class DiffAnalyzer:
 
     def _diff_headers(
         self,
-        r_a: Optional["PEAnalysisResult"],
-        r_b: Optional["PEAnalysisResult"],
+        r_a: Optional["PEFile"],
+        r_b: Optional["PEFile"],
         data_a: bytes,
         data_b: bytes,
     ) -> HeaderDelta:
@@ -366,8 +366,8 @@ class DiffAnalyzer:
 
     def _diff_sections(
         self,
-        r_a: Optional["PEAnalysisResult"],
-        r_b: Optional["PEAnalysisResult"],
+        r_a: Optional["PEFile"],
+        r_b: Optional["PEFile"],
         data_a: bytes,
         data_b: bytes,
     ) -> List[SectionDelta]:
@@ -413,7 +413,7 @@ class DiffAnalyzer:
 
     def _extract_sections(
         self,
-        result: Optional["PEAnalysisResult"],
+        result: Optional["PEFile"],
         data: bytes,
     ) -> Dict[str, Dict[str, Any]]:
         if result is None:
@@ -446,8 +446,8 @@ class DiffAnalyzer:
 
     def _diff_imports(
         self,
-        r_a: Optional["PEAnalysisResult"],
-        r_b: Optional["PEAnalysisResult"],
+        r_a: Optional["PEFile"],
+        r_b: Optional["PEFile"],
     ) -> ImportDelta:
         imports_a = self._flatten_imports(r_a)
         imports_b = self._flatten_imports(r_b)
@@ -478,9 +478,9 @@ class DiffAnalyzer:
 
     @staticmethod
     def _flatten_imports(
-        result: Optional["PEAnalysisResult"],
+        result: Optional["PEFile"],
     ) -> Dict[str, List[str]]:
-        """Return {dll_name: [function_names]} from a PEAnalysisResult."""
+        """Return {dll_name: [function_names]} from a PEFile."""
         if result is None:
             return {}
         imports: Dict[str, List[str]] = {}
@@ -548,8 +548,8 @@ class DiffAnalyzer:
 
     def _diff_behavioral(
         self,
-        r_a: Optional["PEAnalysisResult"],
-        r_b: Optional["PEAnalysisResult"],
+        r_a: Optional["PEFile"],
+        r_b: Optional["PEFile"],
     ) -> BehavioralDelta:
         indicators_a: Set[str] = set(getattr(r_a, "behavioral_indicators", []) or [])
         indicators_b: Set[str] = set(getattr(r_b, "behavioral_indicators", []) or [])
@@ -650,9 +650,9 @@ class DiffAnalyzer:
     # Helpers
     # ------------------------------------------------------------------
 
-    def _safe_parse(self, data: bytes) -> Optional["PEAnalysisResult"]:
+    def _safe_parse(self, data: bytes) -> Optional["PEFile"]:
         """Parse a PE binary, returning None on parse errors."""
         try:
-            return self._pe_parser.analyze(data)
+            return self._pe_parser.parse(data)
         except Exception:
             return None
