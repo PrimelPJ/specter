@@ -669,7 +669,10 @@ class StructuredConfigScanner:
         results: List[ConfigField] = []
         # Look for runs of null-separated strings in a window that looks config-like
         chunk_size = 512
-        for base in range(0, len(data) - chunk_size, chunk_size // 4):
+        # Always include a window ending at the last byte, so short buffers and the tail are scanned
+        last = max(len(data) - chunk_size, 0)
+        bases = list(range(0, last, chunk_size // 4)) + [last]
+        for base in bases:
             chunk = data[base:base + chunk_size]
             parts = chunk.split(b"\x00")
             printable_parts = [
